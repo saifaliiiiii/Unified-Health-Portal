@@ -23,21 +23,21 @@ const allowedOrigins = (
   .map((origin) => origin.trim())
   .filter(Boolean)
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true)
-        return
-      }
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true)
+      return
+    }
 
-      const error = new Error(`CORS blocked origin: ${origin}`)
-      error.statusCode = 403
-      error.code = 'CORS_BLOCKED'
-      callback(error)
-    },
-  }),
-)
+    const error = new Error(`CORS blocked origin: ${origin}`)
+    error.statusCode = 403
+    error.code = 'CORS_BLOCKED'
+    callback(error)
+  },
+}
+
+app.use('/api', cors(corsOptions))
 
 app.use(express.json({ limit: '32kb' }))
 
